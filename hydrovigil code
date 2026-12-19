@@ -1,0 +1,46 @@
+#ifndef HYDROVIGIL_H
+#define HYDROVIGIL_H
+
+#include <time.h>
+
+#define HV_DEVICE_ID_MAX 32
+#define HV_ALERT_MSG_MAX 160
+#define HV_MAX_ALERTS 8
+
+typedef struct {
+    char device_id[HV_DEVICE_ID_MAX];
+    double ph;
+    double turbidity_ntu;
+    double tds_ppm;
+    double water_level_cm;
+    double flow_rate_lpm;
+    time_t timestamp;
+} hv_reading_t;
+
+typedef enum {
+    HV_SEV_INFO = 0,
+    HV_SEV_WARNING,
+    HV_SEV_CRITICAL
+} hv_severity_t;
+
+typedef enum {
+    HV_CAT_QUALITY = 0,
+    HV_CAT_LEAK,
+    HV_CAT_FLOOD
+} hv_category_t;
+
+typedef struct {
+    hv_severity_t severity;
+    hv_category_t category;
+    char message[HV_ALERT_MSG_MAX];
+    time_t timestamp;
+} hv_alert_t;
+
+const char *hv_severity_str(hv_severity_t sev);
+const char *hv_category_str(hv_category_t cat);
+
+int hv_storage_append_reading(const char *path, const hv_reading_t *reading);
+int hv_storage_append_alerts(const char *path, const char *device_id,
+                             const hv_alert_t *alerts, int count);
+
+#endif
